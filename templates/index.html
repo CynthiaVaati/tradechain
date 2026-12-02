@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradeChain — Blockchain Customs Clearance & Cargo Tracking</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a78bfa;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0b1120;
+      font-size: 18px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand small { color: var(--muted); font-size: 12px; display: block; }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .actor-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .actor-box label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    select, input, textarea {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill-success { background: rgba(34, 197, 94, 0.14); color: #4ade80; border-color: rgba(34, 197, 94, 0.3); }
+    .pill-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+    .pill-warning { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .pill-info { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .pill-muted { background: rgba(148, 163, 184, 0.12); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.25); }
+
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 24px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 22px 24px 60px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .section-head h2, .section-head h3 { font-size: 15px; font-weight: 700; }
+
+    .btn {
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: #b91c1c; }
+    .btn-success { background: #15803d; }
+    .btn-warning { background: #b45309; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr.clickable:hover { background: rgba(56, 189, 248, 0.07); cursor: pointer; }
+
+    .mono { font-family: var(--mono); font-size: 12px; }
+
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+    .bar-label { width: 150px; color: var(--muted); font-size: 12px; }
+    .bar-track { flex: 1; height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 99px; }
+    .bar-count { width: 32px; text-align: right; font-weight: 700; font-size: 12px; }
+
+    /* Stepper */
+    .stepper { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+    .step-chip {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .step-chip.done { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.12); color: #86efac; }
+    .step-chip.current { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); color: var(--accent); }
+
+    .approval-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #0f172a;
+      flex-wrap: wrap;
+    }
+
+    .doc-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      margin-bottom: 8px;
+      background: #0f172a;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      max-width: 460px;
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 100;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: #14532d; border: 1px solid #22c55e; color: #dcfce7; }
+    .toast.err { background: #7f1d1d; border: 1px solid #ef4444; color: #fee2e2; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; }
+
+    .block-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #0f172a;
+    }
+    pre.json-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      color: #cbd5e1;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">TC</div>
+      <div>
+        <h1>TradeChain</h1>
+        <small>Permissioned Blockchain Customs Clearance &amp; Cargo Tracking • Channel: <span class="mono">tradechannel</span></small>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="actor-box">
+        <label for="actorSelect">Active MSP Actor:</label>
+        <select id="actorSelect"></select>
+        <span id="actorRoleBadge" class="pill pill-info">CUSTOMS</span>
+      </div>
+      <span id="chainBadge" class="pill pill-success">Ledger: VERIFIED</span>
+      <button class="btn btn-secondary btn-sm" onclick="refreshAll()">Refresh</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="overview">Dashboard &amp; Consignments</button>
+    <button class="tab-btn" data-tab="workspace">Consignment Workspace</button>
+    <button class="tab-btn" data-tab="create">+ New Consignment</button>
+    <button class="tab-btn" data-tab="ledger">Blockchain Ledger</button>
+    <button class="tab-btn" data-tab="audit">Audit Trail &amp; RBAC</button>
+    <button class="tab-btn" data-tab="evaluation">Evaluation &amp; Security Lab</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="grid-kpi" id="kpiGrid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <h3>Cargo Lifecycle Distribution</h3>
+            <span class="pill pill-muted">Real-Time Tracking</span>
+          </div>
+          <div id="stageBars"></div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <h3>Agency Bottleneck Queue</h3>
+            <span class="pill pill-warning">Pending Sign-Offs</span>
+          </div>
+          <div id="bottleneckBars"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>Consignments Registry</h2>
+          <span class="kpi-sub">Click any consignment row to inspect documents, approvals, duty &amp; lifecycle.</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Consignment ID</th>
+                <th>Cargo Description</th>
+                <th>HS / Origin</th>
+                <th>Stage</th>
+                <th>Risk</th>
+                <th>Docs</th>
+                <th>Duty (USD)</th>
+                <th>Payment</th>
+              </tr>
+            </thead>
+            <tbody id="consignmentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONSIGNMENT WORKSPACE -->
+    <section id="tab-workspace" class="tab-panel">
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="section-head">
+          <div>
+            <h2 id="wsTitle">Select a consignment</h2>
+            <div id="wsMeta" class="kpi-sub"></div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="wsSelector"></select>
+            <button class="btn btn-secondary btn-sm" onclick="fetchSingleWindow()">Mock Single-Window API</button>
+          </div>
+        </div>
+        <div id="wsStepper" class="stepper"></div>
+        <div id="wsStageActions" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Multi-party approvals -->
+        <div class="card">
+          <div class="section-head">
+            <h3>Multi-Party Sequential Approval Workflow</h3>
+            <span class="pill pill-info">Smart Contract Enforced</span>
+          </div>
+          <div id="wsApprovals"></div>
+        </div>
+
+        <!-- Duty, Payment, Risk & QR -->
+        <div class="card">
+          <div class="section-head">
+            <h3>Risk Flagging, Duty &amp; Settlement</h3>
+          </div>
+          <div id="wsRiskBox" style="margin-bottom:14px;"></div>
+          <div id="wsDutyBox" style="margin-bottom:14px;"></div>
+          <div id="wsGatePassBox"></div>
+        </div>
+      </div>
+
+      <!-- Documents -->
+      <div class="card">
+        <div class="section-head">
+          <h3>Digital Document Registry (Off-Chain File + On-Chain SHA-256)</h3>
+          <span class="pill pill-muted">Tamper &amp; Duplicate Protected</span>
+        </div>
+        <div class="grid-2">
+          <div id="wsDocList"></div>
+          <div class="doc-card">
+            <h4 style="font-size:13px; margin-bottom:10px;">Upload &amp; Hash Document</h4>
+            <div class="form-grid">
+              <div class="field">
+                <label>Document Type</label>
+                <select id="docTypeInput">
+                  <option value="BILL_OF_LADING">BILL_OF_LADING</option>
+                  <option value="COMMERCIAL_INVOICE">COMMERCIAL_INVOICE</option>
+                  <option value="PACKING_LIST">PACKING_LIST</option>
+                  <option value="CERTIFICATE_OF_ORIGIN">CERTIFICATE_OF_ORIGIN</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>File (optional, or enter text below)</label>
+                <input type="file" id="docFileInput" />
+              </div>
+              <div class="field">
+                <label>Invoice Value USD (optional mismatch check)</label>
+                <input type="number" step="0.01" id="docValInput" placeholder="e.g. 34000" />
+              </div>
+              <div class="field">
+                <label>Packing Weight kg (optional mismatch check)</label>
+                <input type="number" step="0.1" id="docWtInput" placeholder="e.g. 2600" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:8px;">
+              <label>Document Text Content (if no file selected)</label>
+              <textarea id="docTextInput" rows="3" placeholder="e.g. Certificate of Origin #COO-8804 | Verified"></textarea>
+            </div>
+            <div style="margin-top:10px;">
+              <button class="btn" onclick="uploadDocument()">Store Off-Chain &amp; Anchor Hash On-Chain</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NEW CONSIGNMENT -->
+    <section id="tab-create" class="tab-panel">
+      <div class="card" style="max-width:760px;">
+        <div class="section-head">
+          <h2>Register New Trade Consignment</h2>
+          <span class="pill pill-info">Requires IMPORTER or CLEARING_AGENT</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Cargo Description</label>
+            <input id="newDesc" placeholder="e.g. Solar Battery Inverters" />
+          </div>
+          <div class="field">
+            <label>HS Code (2-8 digits)</label>
+            <input id="newHs" placeholder="8504" value="8402" />
+          </div>
+          <div class="field">
+            <label>Declared CIF Value (USD)</label>
+            <input id="newVal" type="number" step="0.01" value="55000" />
+          </div>
+          <div class="field">
+            <label>Gross Weight (kg)</label>
+            <input id="newWt" type="number" step="0.1" value="3100" />
+          </div>
+          <div class="field">
+            <label>Origin Country / Port</label>
+            <input id="newOrigin" value="DE" placeholder="DE, JP, CN, HIGH-RISK-ZONE" />
+          </div>
+          <div class="field">
+            <label>Container ID</label>
+            <input id="newContainer" value="MSKU-551902" />
+          </div>
+          <div class="field">
+            <label>Importer Profile</label>
+            <select id="newImporter">
+              <option value="IMP-001">IMP-001 (EastAfrica Imports Ltd)</option>
+              <option value="IMP-RISK-99">IMP-RISK-99 (ShadowFreight - Repeat Offender)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button class="btn" onclick="createConsignment()">Submit to Smart Contract</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BLOCKCHAIN LEDGER -->
+    <section id="tab-ledger" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Permissioned Ledger Blocks (<span class="mono">tradechannel</span>)</h2>
+          <button class="btn btn-sm" onclick="verifyChain()">Verify Full Chain Cryptographically</button>
+        </div>
+        <div id="ledgerBlocks"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUDIT TRAIL -->
+    <section id="tab-audit" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <h2>Immutable Audit Trail &amp; RBAC Security Log</h2>
+          <span class="pill pill-muted">Tracks approvals, denials &amp; hash verifications</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Actor</th>
+                <th>Role</th>
+                <th>Action</th>
+                <th>Consignment</th>
+                <th>Status</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="auditTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: EVALUATION & SECURITY LAB -->
+    <section id="tab-evaluation" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-head">
+            <h3>Throughput Benchmark (TPS)</h3>
+            <span class="pill pill-info">Performance Evaluation</span>
+          </div>
+          <p class="kpi-sub" style="margin-bottom:10px;">
+            Submit simulated smart-contract transactions across consortium blocks to evaluate throughput and chain verification latency.
+          </p>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <input type="number" id="benchTxCount" value="100" min="10" max="500" style="width:120px;" />
+            <button class="btn" onclick="runBenchmark()">Run Benchmark</button>
+          </div>
+          <div id="benchResult" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>Ledger Tamper-Resistance Demonstration</h3>
+            <span class="pill pill-danger">Security Evaluation</span>
+          </div>
+          <p class="kpi-sub" style="margin-bottom:10px;">
+            Simulate a malicious actor altering transaction data directly in Block #1, then verify the chain to observe Merkle root &amp; SHA-256 hash mismatch detection.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-danger btn-sm" onclick="tamperLedger('tamper')">1. Mutate Block #1</button>
+            <button class="btn btn-sm" onclick="verifyChain()">2. Verify Chain</button>
+            <button class="btn btn-success btn-sm" onclick="tamperLedger('repair')">3. Restore Block #1</button>
+          </div>
+          <div id="tamperResult" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h3>Clearance Time &amp; Security Outcomes Summary</h3>
+        </div>
+        <div id="evalSummary"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      actors: [],
+      activeActorId: 'CST-001',
+      consignments: [],
+      selectedId: null,
+      dashboard: null,
+      stages: [],
+      tariffs: {},
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show ' + (isError ? 'err' : 'ok');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 4800);
+    }
+
+    async function api(path, options = {}) {
+      const headers = Object.assign(
+        { 'X-Actor-Id': state.activeActorId },
+        options.headers || {}
+      );
+      if (options.json) {
+        headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(options.json);
+        delete options.json;
+      }
+      options.headers = headers;
+      const res = await fetch(path, options);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function switchTab(tabName) {
+      document.querySelector(`.tab-btn[data-tab="${tabName}"]`).click();
+    }
+
+    async function init() {
+      const meta = await api('/api/actors');
+      state.actors = meta.actors;
+      state.stages = meta.stages;
+      state.tariffs = meta.tariffs;
+
+      const sel = document.getElementById('actorSelect');
+      sel.innerHTML = state.actors.map(a =>
+        `<option value="${a.actor_id}">${a.actor_id} — ${a.name} (${a.role})</option>`
+      ).join('');
+      sel.value = state.activeActorId;
+      updateActorBadge();
+
+      sel.addEventListener('change', async () => {
+        state.activeActorId = sel.value;
+        updateActorBadge();
+        await refreshAll();
+        showToast(`Switched active MSP identity to ${state.activeActorId}`);
+      });
+
+      document.getElementById('wsSelector').addEventListener('change', (e) => {
+        state.selectedId = e.target.value;
+        renderWorkspace();
+      });
+
+      await refreshAll();
+    }
+
+    function updateActorBadge() {
+      const actor = state.actors.find(a => a.actor_id === state.activeActorId);
+      const badge = document.getElementById('actorRoleBadge');
+      if (actor) badge.textContent = `${actor.role} • ${actor.org}`;
+    }
+
+    async function refreshAll() {
+      const [dash, consData, blocksData, auditData] = await Promise.all([
+        api('/api/dashboard'),
+        api('/api/consignments'),
+        api('/api/ledger/blocks?limit=30'),
+        api('/api/audit?limit=100'),
+      ]);
+      state.dashboard = dash;
+      state.consignments = consData.consignments;
+      if (!state.selectedId && state.consignments.length) {
+        state.selectedId = state.consignments[0].consignment_id;
+      }
+      renderOverview();
+      renderWorkspace();
+      renderBlocks(blocksData.blocks);
+      renderAudit(auditData.events);
+      renderEvalSummary();
+    }
+
+    function riskPill(level) {
+      if (level === 'HIGH') return '<span class="pill pill-danger">HIGH RISK</span>';
+      if (level === 'MEDIUM') return '<span class="pill pill-warning">MEDIUM</span>';
+      return '<span class="pill pill-success">LOW</span>';
+    }
+
+    function renderOverview() {
+      const k = state.dashboard.kpis;
+      const chainBadge = document.getElementById('chainBadge');
+      if (k.ledger_valid) {
+        chainBadge.className = 'pill pill-success';
+        chainBadge.textContent = `Ledger: VERIFIED (${k.total_blocks} blocks)`;
+      } else {
+        chainBadge.className = 'pill pill-danger';
+        chainBadge.textContent = 'Ledger: TAMPER DETECTED!';
+      }
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="card"><div class="kpi-label">Total Consignments</div><div class="kpi-val">${k.total_consignments}</div><div class="kpi-sub">${k.exited_consignments} exited port gate</div></div>
+        <div class="card"><div class="kpi-label">Cleared Consignments</div><div class="kpi-val">${k.cleared_consignments}</div><div class="kpi-sub">Smart contract verified</div></div>
+        <div class="card"><div class="kpi-label">High-Risk Flagged</div><div class="kpi-val" style="color:var(--danger)">${k.high_risk_flagged}</div><div class="kpi-sub">Auto-routed to inspection</div></div>
+        <div class="card"><div class="kpi-label">Duty Collected</div><div class="kpi-val" style="color:var(--success)">$${k.total_duty_collected_usd.toLocaleString()}</div><div class="kpi-sub">Bank-settled on-chain</div></div>
+        <div class="card"><div class="kpi-label">Avg Clearance Time</div><div class="kpi-val" style="color:var(--accent)">${k.avg_clearance_hours}h</div><div class="kpi-sub">vs ${k.paper_baseline_hours}h paper baseline</div></div>
+        <div class="card"><div class="kpi-label">On-Chain Activity</div><div class="kpi-val">${k.total_transactions}</div><div class="kpi-sub">Across ${k.total_blocks} immutable blocks</div></div>
+      `;
+
+      const maxStage = Math.max(1, ...Object.values(state.dashboard.stage_distribution));
+      document.getElementById('stageBars').innerHTML = Object.entries(state.dashboard.stage_distribution)
+        .map(([stage, count]) => `
+          <div class="bar-row">
+            <div class="bar-label">${stage}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(count / maxStage) * 100}%"></div></div>
+            <div class="bar-count">${count}</div>
+          </div>
+        `).join('');
+
+      const maxQ = Math.max(1, ...Object.values(state.dashboard.agency_bottlenecks));
+      document.getElementById('bottleneckBars').innerHTML = Object.entries(state.dashboard.agency_bottlenecks)
+        .map(([role, count]) => `
+          <div class="bar-row">
+            <div class="bar-label">${role}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(count / maxQ) * 100}%; background: linear-gradient(90deg,#d97706,#f59e0b);"></div></div>
+            <div class="bar-count">${count}</div>
+          </div>
+        `).join('');
+
+      document.getElementById('consignmentsTable').innerHTML = state.consignments.map(c => {
+        const docsCount = Object.keys(c.documents || {}).length;
+        const dutyTxt = c.duty_assessment
+          ? (c.duty_assessment.total_payable_usd !== null ? `$${c.duty_assessment.total_payable_usd.toLocaleString()}` : 'RESTRICTED')
+          : 'Pending';
+        const payPill = c.payment.status === 'PAID'
+          ? '<span class="pill pill-success">PAID</span>'
+          : '<span class="pill pill-muted">UNPAID</span>';
+        return `
+          <tr class="clickable" onclick="openConsignment('${c.consignment_id}')">
+            <td class="mono"><strong>${c.consignment_id}</strong><br><span style="color:var(--muted)">${c.container_id}</span></td>
+            <td>${c.description}<br><span style="color:var(--muted); font-size:12px;">Importer: ${c.importer_id}</span></td>
+            <td class="mono">${c.hs_code} / ${c.origin_country}<br><span style="color:var(--muted)">${c.declared_value_display}</span></td>
+            <td><span class="pill pill-info">${c.stage}</span></td>
+            <td>${riskPill(c.risk_level)}</td>
+            <td>${docsCount} / 4</td>
+            <td>${dutyTxt}</td>
+            <td>${payPill}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openConsignment(id) {
+      state.selectedId = id;
+      renderWorkspace();
+      switchTab('workspace');
+    }
+
+    function renderWorkspace() {
+      const sel = document.getElementById('wsSelector');
+      sel.innerHTML = state.consignments.map(c =>
+        `<option value="${c.consignment_id}">${c.consignment_id} — ${c.description}</option>`
+      ).join('');
+      if (state.selectedId) sel.value = state.selectedId;
+
+      const c = state.consignments.find(x => x.consignment_id === state.selectedId);
+      if (!c) return;
+
+      document.getElementById('wsTitle').textContent = `${c.consignment_id} — ${c.description}`;
+      document.getElementById('wsMeta').textContent =
+        `Container: ${c.container_id} | HS: ${c.hs_code} | Origin: ${c.origin_country} | Weight: ${c.weight_kg} kg | Value: ${c.declared_value_display}`;
+
+      const curIdx = state.stages.indexOf(c.stage);
+      document.getElementById('wsStepper').innerHTML = state.stages.map((st, idx) => {
+        const cls = idx < curIdx ? 'done' : (idx === curIdx ? 'current' : '');
+        return `<div class="step-chip ${cls}">${idx + 1}. ${st}</div>`;
+      }).join('');
+
+      const nextStage = curIdx + 1 < state.stages.length ? state.stages[curIdx + 1] : null;
+      document.getElementById('wsStageActions').innerHTML = nextStage
+        ? `<button class="btn btn-sm" onclick="advanceStage('${c.consignment_id}', '${nextStage}')">Advance Cargo to ${nextStage}</button>`
+        : `<span class="pill pill-success">Lifecycle Complete (EXITED PORT)</span>`;
+
+      // Approvals
+      document.getElementById('wsApprovals').innerHTML = c.approvals.map(ap => {
+        const pill = ap.status === 'APPROVED'
+          ? '<span class="pill pill-success">APPROVED</span>'
+          : (ap.status === 'REJECTED' ? '<span class="pill pill-danger">REJECTED</span>' : '<span class="pill pill-muted">PENDING</span>');
+        const actionBtn = ap.status === 'PENDING' && ap.step !== 'BANK_PAYMENT'
+          ? `<div style="display:flex; gap:6px;">
+               <button class="btn btn-sm" onclick="approveStep('${c.consignment_id}','${ap.step}','APPROVED')">Sign Off (${ap.role})</button>
+               <button class="btn btn-danger btn-sm" onclick="approveStep('${c.consignment_id}','${ap.step}','REJECTED')">Reject</button>
+             </div>`
+          : (ap.approved_by ? `<span class="mono" style="color:var(--muted)">${ap.approved_by}</span>` : '');
+        return `
+          <div class="approval-item">
+            <div>
+              <strong style="font-size:13px;">${ap.label}</strong>
+              <div style="font-size:12px; color:var(--muted);">Required Role: <span class="mono">${ap.role}</span>${ap.notes ? ' • ' + ap.notes : ''}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${pill}
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Risk Box
+      const flagsHtml = (c.risk_flags || []).length
+        ? `<ul style="margin:8px 0 0 18px; font-size:12px; color:#fca5a5;">${c.risk_flags.map(f => `<li>${f}</li>`).join('')}</ul>`
+        : `<div class="kpi-sub" style="margin-top:6px;">No risk anomalies detected.</div>`;
+      document.getElementById('wsRiskBox').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>Automated Risk Assessment</strong>
+          ${riskPill(c.risk_level)} <span class="mono">Score: ${c.risk_score}/100</span>
+        </div>
+        ${flagsHtml}
+      `;
+
+      // Duty & Payment Box
+      let dutyHtml = `<div style="border-top:1px solid var(--border); padding-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong>Duty Assessment &amp; Bank Settlement</strong>
+          <button class="btn btn-secondary btn-sm" onclick="calculateDuty('${c.consignment_id}')">Run Customs Duty Contract</button>
+        </div>`;
+
+      if (c.duty_assessment) {
+        if (c.duty_assessment.total_payable_usd === null) {
+          dutyHtml += `<div class="pill pill-warning">Commercial valuation restricted for current role (${state.activeActorId})</div>`;
+        } else {
+          const d = c.duty_assessment;
+          dutyHtml += `
+            <div style="font-size:12.5px; display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#0f172a; padding:10px; border-radius:8px; border:1px solid var(--border);">
+              <div>Category:</div><div class="mono">${d.category}</div>
+              <div>Import Duty (${(d.duty_rate*100).toFixed(0)}%):</div><div class="mono">$${d.import_duty_usd.toLocaleString()}</div>
+              <div>Excise (${(d.excise_rate*100).toFixed(0)}%):</div><div class="mono">$${d.excise_duty_usd.toLocaleString()}</div>
+              <div>VAT (${(d.vat_rate*100).toFixed(0)}%):</div><div class="mono">$${d.vat_usd.toLocaleString()}</div>
+              <div>Inspection Fee:</div><div class="mono">$${d.inspection_fee_usd.toLocaleString()}</div>
+              <div><strong>Total Payable:</strong></div><div class="mono"><strong>$${d.total_payable_usd.toLocaleString()}</strong></div>
+            </div>
+          `;
+          if (c.payment.status !== 'PAID') {
+            dutyHtml += `<div style="margin-top:8px;">
+              <button class="btn btn-success btn-sm" onclick="confirmPayment('${c.consignment_id}', ${d.total_payable_usd})">Confirm Duty Payment as Bank ($${d.total_payable_usd.toLocaleString()})</button>
+            </div>`;
+          } else {
+            dutyHtml += `<div style="margin-top:8px;" class="pill pill-success">Paid $${c.payment.amount_paid_usd.toLocaleString()} • Ref: ${c.payment.reference}</div>`;
+          }
+        }
+      } else {
+        dutyHtml += `<div class="kpi-sub">Duty not yet assessed by Customs smart contract.</div>`;
+      }
+      dutyHtml += `</div>`;
+      document.getElementById('wsDutyBox').innerHTML = dutyHtml;
+
+      // QR Gate Pass
+      if (c.release_pass) {
+        document.getElementById('wsGatePassBox').innerHTML = `
+          <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; gap:14px; align-items:center;">
+            <img src="/api/consignments/${c.consignment_id}/qr?t=${Date.now()}" alt="Gate Pass QR" style="width:96px; height:96px; border-radius:8px;" />
+            <div>
+              <strong>Digital Release Gate Pass</strong>
+              <div class="mono" style="color:var(--accent); margin-top:4px;">${c.release_pass.pass_id}</div>
+              <div class="mono" style="font-size:11px; color:var(--muted);">Token: ${c.release_pass.verification_token}</div>
+              <div class="kpi-sub">Issued by ${c.release_pass.issued_by}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        document.getElementById('wsGatePassBox').innerHTML = '';
+      }
+
+      // Docs
+      const docs = Object.values(c.documents || {});
+      document.getElementById('wsDocList').innerHTML = docs.length
+        ? docs.map(doc => `
+          <div class="doc-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${doc.doc_type}</strong>
+              ${doc.verified ? '<span class="pill pill-success">HASH VERIFIED</span>' : '<span class="pill pill-danger">TAMPERED</span>'}
+            </div>
+            <div class="mono" style="color:var(--muted); margin-top:4px;">File: ${doc.filename} (${doc.size_bytes} B)</div>
+            <div class="mono" style="font-size:11px; word-break:break-all; margin-top:4px;">SHA-256: ${doc.sha256}</div>
+            <div class="mono" style="font-size:11px; color:var(--accent);">Off-chain: ${doc.cid}</div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="verifyDoc('${c.consignment_id}','${doc.doc_type}')">Verify Integrity</button>
+              <button class="btn btn-danger btn-sm" onclick="simulateDocTamper('${c.consignment_id}','${doc.doc_type}')">Simulate Off-Chain Tamper</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="kpi-sub">No trade documents registered yet.</div>`;
+    }
+
+    async function createConsignment() {
+      try {
+        const res = await api('/api/consignments', {
+          method: 'POST',
+          json: {
+            description: document.getElementById('newDesc').value,
+            hs_code: document.getElementById('newHs').value,
+            declared_value_usd: parseFloat(document.getElementById('newVal').value),
+            weight_kg: parseFloat(document.getElementById('newWt').value),
+            origin_country: document.getElementById('newOrigin').value,
+            container_id: document.getElementById('newContainer').value,
+            importer_id: document.getElementById('newImporter').value,
+          }
+        });
+        state.selectedId = res.consignment.consignment_id;
+        await refreshAll();
+        switchTab('workspace');
+        showToast(`Created consignment ${state.selectedId} on ledger`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function uploadDocument() {
+      const cid = state.selectedId;
+      if (!cid) return;
+      const docType = document.getElementById('docTypeInput').value;
+      const fileInput = document.getElementById('docFileInput');
+      const val = document.getElementById('docValInput').value;
+      const wt = document.getElementById('docWtInput').value;
+
+      try {
+        if (fileInput.files.length > 0) {
+          const fd = new FormData();
+          fd.append('doc_type', docType);
+          fd.append('file', fileInput.files[0]);
+          if (val) fd.append('declared_doc_value_usd', val);
+          if (wt) fd.append('declared_doc_weight_kg', wt);
+          await api(`/api/consignments/${cid}/documents`, { method: 'POST', body: fd });
+        } else {
+          const content = document.getElementById('docTextInput').value;
+          await api(`/api/consignments/${cid}/documents`, {
+            method: 'POST',
+            json: {
+              doc_type: docType,
+              filename: `${docType.toLowerCase()}_${cid}.txt`,
+              content,
+              declared_doc_value_usd: val ? parseFloat(val) : null,
+              declared_doc_weight_kg: wt ? parseFloat(wt) : null,
+            }
+          });
+        }
+        await refreshAll();
+        showToast(`Registered ${docType} hash on-chain`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function verifyDoc(cid, docType) {
+      try {
+        const res = await api(`/api/consignments/${cid}/documents/${docType}/verify`, { method: 'POST', json: {} });
+        await refreshAll();
+        showToast(res.detail, !res.valid);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function simulateDocTamper(cid, docType) {
+      try {
+        const res = await api('/api/evaluation/tamper-doc', {
+          method: 'POST',
+          json: { consignment_id: cid, doc_type: docType }
+        });
+        await refreshAll();
+        showToast(res.verification.detail, true);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function approveStep(cid, step, decision) {
+      try {
+        await api(`/api/consignments/${cid}/approve`, {
+          method: 'POST',
+          json: { step, decision, notes: `${decision} via console by ${state.activeActorId}` }
+        });
+        await refreshAll();
+        showToast(`${step} ${decision.toLowerCase()}`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function calculateDuty(cid) {
+      try {
+        await api(`/api/consignments/${cid}/duty`, { method: 'POST' });
+        await refreshAll();
+        showToast('Duty assessed and written to blockchain');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function confirmPayment(cid, amount) {
+      try {
+        await api(`/api/consignments/${cid}/payment`, {
+          method: 'POST',
+          json: { amount_usd: amount }
+        });
+        await refreshAll();
+        showToast(`Payment of $${amount.toLocaleString()} confirmed`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function advanceStage(cid, stage) {
+      try {
+        await api(`/api/consignments/${cid}/stage`, {
+          method: 'POST',
+          json: { stage, note: `Updated via dashboard` }
+        });
+        await refreshAll();
+        showToast(`Cargo transitioned to ${stage}`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function fetchSingleWindow() {
+      if (!state.selectedId) return;
+      try {
+        const res = await api(`/api/single-window/lookup/${state.selectedId}`);
+        alert('Single-Window API Response:\n' + JSON.stringify(res, null, 2));
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderBlocks(blocks) {
+      document.getElementById('ledgerBlocks').innerHTML = blocks.map(b => `
+        <div class="block-card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <strong>Block #${b.block_index}</strong>
+            <span class="mono" style="color:var(--muted)">${b.timestamp}</span>
+          </div>
+          <div class="mono" style="font-size:11.5px; margin-top:6px;">
+            <div>Block Hash: <span style="color:var(--accent)">${b.block_hash}</span></div>
+            <div>Prev Hash:  <span style="color:var(--muted)">${b.previous_hash}</span></div>
+            <div>Merkle Root: ${b.merkle_root}</div>
+            <div>Endorsements: ${b.endorsements.map(e => e.org).join(', ')} (${b.transactions.length} tx)</div>
+          </div>
+          <pre class="json-box">${JSON.stringify(b.transactions, null, 2)}</pre>
+        </div>
+      `).join('');
+    }
+
+    function renderAudit(events) {
+      document.getElementById('auditTable').innerHTML = events.map(e => {
+        const cls = e.status === 'ACCESS_DENIED' || e.status.includes('TAMPER') || e.status.includes('REJECT')
+          ? 'pill-danger' : 'pill-success';
+        return `
+          <tr>
+            <td class="mono" style="white-space:nowrap;">${e.timestamp.slice(0,19).replace('T',' ')}</td>
+            <td class="mono">${e.actor_id}</td>
+            <td class="mono">${e.actor_role}</td>
+            <td class="mono">${e.action}</td>
+            <td class="mono">${e.consignment_id || '-'}</td>
+            <td><span class="pill ${cls}">${e.status}</span></td>
+            <td>${e.detail}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function verifyChain() {
+      const res = await api('/api/ledger/verify');
+      await refreshAll();
+      const box = document.getElementById('tamperResult');
+      if (res.valid) {
+        box.innerHTML = `<span class="pill pill-success">CHAIN INTACT: ${res.blocks_verified} blocks, ${res.transactions_verified} txs verified in ${res.verification_time_ms} ms</span>`;
+        showToast(`Chain verified: ${res.blocks_verified} blocks OK (${res.verification_time_ms} ms)`);
+      } else {
+        box.innerHTML = `<div class="pill pill-danger">TAMPERING DETECTED</div><pre class="json-box">${JSON.stringify(res.issues, null, 2)}</pre>`;
+        showToast('Ledger integrity check FAILED — tampering detected!', true);
+      }
+    }
+
+    async function runBenchmark() {
+      const n = parseInt(document.getElementById('benchTxCount').value || '50', 10);
+      try {
+        const res = await api('/api/evaluation/throughput', { method: 'POST', json: { tx_count: n } });
+        document.getElementById('benchResult').innerHTML = `
+          <pre class="json-box">${JSON.stringify(res, null, 2)}</pre>
+        `;
+        await refreshAll();
+        showToast(`Benchmark complete: ${res.throughput_tps} TPS`);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    async function tamperLedger(action) {
+      try {
+        const res = await api('/api/evaluation/tamper-ledger', {
+          method: 'POST',
+          json: { action, block_index: 1 }
+        });
+        await refreshAll();
+        const box = document.getElementById('tamperResult');
+        box.innerHTML = `<pre class="json-box">${JSON.stringify(res, null, 2)}</pre>`;
+        showToast(action === 'tamper' ? 'Block #1 mutated — run Verify Chain or inspect badge!' : 'Block #1 restored', action === 'tamper');
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderEvalSummary() {
+      const k = state.dashboard.kpis;
+      const reduction = k.paper_baseline_hours > 0
+        ? Math.max(0, Math.round((1 - k.avg_clearance_hours / k.paper_baseline_hours) * 100))
+        : 0;
+      document.getElementById('evalSummary').innerHTML = `
+        <table>
+          <thead><tr><th>Evaluation Metric</th><th>Traditional Paper Process</th><th>TradeChain Ledger</th><th>Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>Clearance Turnaround Time</td><td>~${k.paper_baseline_hours} hours (4.5 days)</td><td>${k.avg_clearance_hours} hours (automated)</td><td><span class="pill pill-success">${reduction}% faster</span></td></tr>
+            <tr><td>Document Forgery / Duplication</td><td>Manual visual check</td><td>On-chain SHA-256 + duplicate hash block</td><td><span class="pill pill-success">Cryptographically blocked</span></td></tr>
+            <tr><td>Ledger Integrity</td><td>Siloed mutable databases</td><td>${k.total_blocks} linked blocks + Merkle root</td><td>${k.ledger_valid ? '<span class="pill pill-success">100% Verified</span>' : '<span class="pill pill-danger">Tamper Alert</span>'}</td></tr>
+            <tr><td>Commercial Data Privacy</td><td>Uncontrolled paper copies</td><td>Role-scoped field masking (RBAC)</td><td><span class="pill pill-info">Enforced per MSP</span></td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    init();
+  </script>
+</body>
+</html>
